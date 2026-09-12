@@ -140,28 +140,25 @@ type SchemaDependencies = Set<string>;
 class SchemaHandle implements ISchemaHandle {
 
 	public readonly uri: string;
-	public readonly retrievalUri: string | undefined;
 	public readonly dependencies: SchemaDependencies;
 	public anchors: Map<string, JSONSchema> | undefined;
 	private resolvedSchema: PromiseLike<ResolvedSchema> | undefined;
 	private unresolvedSchema: PromiseLike<UnresolvedSchema> | undefined;
 	private readonly service: JSONSchemaService;
 
-	constructor(service: JSONSchemaService, uri: string, unresolvedSchemaContent: JSONSchema | string) {
+	constructor(service: JSONSchemaService, uri: string, unresolvedSchemaContent?: JSONSchema) {
 		this.service = service;
 		this.uri = uri;
 		this.dependencies = new Set();
 		this.anchors = undefined;
-		if (typeof unresolvedSchemaContent == "string") {
-			this.retrievalUri = normalizeId(unresolvedSchemaContent);
-		} else {
+		if (unresolvedSchemaContent) {
 			this.unresolvedSchema = this.service.promise.resolve(new UnresolvedSchema(unresolvedSchemaContent));
 		}
 	}
 
 	public getUnresolvedSchema(): PromiseLike<UnresolvedSchema> {
 		if (!this.unresolvedSchema) {
-			this.unresolvedSchema = this.service.loadSchema(this.retrievalUri!);
+			this.unresolvedSchema = this.service.loadSchema(this.uri);
 		}
 		return this.unresolvedSchema;
 	}
@@ -372,7 +369,7 @@ export class JSONSchemaService implements IJSONSchemaService {
 			const curr = toWalk.pop()!;
 			for (let i = 0; i < all.length; i++) {
 				const handle = all[i];
-				if (handle && (handle.retrievalUri === curr || handle.dependencies.has(curr))) {
+				if (handle && (handle.uri === curr || handle.dependencies.has(curr))) {
 					if (handle.uri !== curr) {
 						toWalk.push(handle.uri);
 					}
@@ -404,14 +401,14 @@ export class JSONSchemaService implements IJSONSchemaService {
 		}
 	}
 
-	private addSchemaHandle(id: string, unresolvedSchemaContent: JSONSchema | string): SchemaHandle {
+	private addSchemaHandle(id: string, unresolvedSchemaContent?: JSONSchema): SchemaHandle {
 		const schemaHandle = new SchemaHandle(this, id, unresolvedSchemaContent);
 		this.schemasById[id] = schemaHandle;
 		return schemaHandle;
 	}
 
-	private getOrAddSchemaHandle(id: string, unresolvedSchemaContent?: JSONSchema | string): SchemaHandle {
-		return this.schemasById[id] || this.addSchemaHandle(id, unresolvedSchemaContent || id);
+	private getOrAddSchemaHandle(id: string, unresolvedSchemaContent?: JSONSchema): SchemaHandle {
+		return this.schemasById[id] || this.addSchemaHandle(id, unresolvedSchemaContent);
 	}
 
 	private addFilePatternAssociation(pattern: string[], folderUri: string | undefined, uris: string[]): FilePatternAssociation {
@@ -428,7 +425,7 @@ export class JSONSchemaService implements IJSONSchemaService {
 		if (config.fileMatch && config.fileMatch.length) {
 			this.addFilePatternAssociation(config.fileMatch, config.folderUri, [id]);
 		}
-		return config.schema ? this.addSchemaHandle(id, config.schema) : this.getOrAddSchemaHandle(id, config.retrievalUri);
+		return config.schema ? this.addSchemaHandle(id, config.schema) : this.getOrAddSchemaHandle(id);
 	}
 
 	public clearExternalSchemas(): void {
@@ -891,10 +888,7 @@ export class JSONSchemaService implements IJSONSchemaService {
 			const referencedHandle = getExternalSchemaHandle(uri, parentHandle);
 			uri = referencedHandle.uri;
 			return referencedHandle.getUnresolvedSchema().then(unresolvedSchema => {
-				if (referencedHandle.retrievalUri) {
-					parentHandle.dependencies.add(referencedHandle.retrievalUri);
-				}
-
+				parentHandle.dependencies.add(uri);
 				if (unresolvedSchema.errors.length) {
 					const error = unresolvedSchema.errors[0];
 					const loc = refSegment ? uri + '#' + refSegment : uri;

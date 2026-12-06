@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as Json from 'jsonc-parser';
 import { JSONSchema, JSONSchemaRef, MergedJSONSchema, DynamicRefInfo, AnchorMaps } from '../jsonSchema.js';
 import { URI } from 'vscode-uri';
 import * as Strings from '../utils/strings.js';
@@ -14,6 +13,7 @@ import * as l10n from '@vscode/l10n';
 import { createRegex } from '../utils/glob.js';
 import { isString } from '../utils/objects.js';
 import { DiagnosticRelatedInformation, Range } from 'vscode-languageserver-types';
+import { JsonSchemaMappingService } from './jsonSchemaMappingService.js';
 
 const hasSchemePattern = /^[A-Za-z][A-Za-z0-9+\-.+]*:\/.*/.source;
 const hasSchemeRegex = new RegExp(hasSchemePattern);
@@ -201,7 +201,7 @@ export class UnresolvedSchema {
 
 export type SchemaDiagnostic = { readonly message: string; readonly code: ErrorCode; relatedInformation?: DiagnosticRelatedInformation[] }
 
-function toDiagnostic(message: string, code: ErrorCode, relatedURL?: string): SchemaDiagnostic {
+export function toDiagnostic(message: string, code: ErrorCode, relatedURL?: string): SchemaDiagnostic {
 	const relatedInformation: DiagnosticRelatedInformation[] | undefined = relatedURL ? [{
 		location: { uri: relatedURL, range: Range.create(0, 0, 0, 0) },
 		message
@@ -275,7 +275,7 @@ export class JSONSchemaService implements IJSONSchemaService {
 
 	private contextService: WorkspaceContextService | undefined;
 	private callOnDispose: Function[];
-	private requestService: SchemaRequestService | undefined;
+	private mappingService: JsonSchemaMappingService;
 	private promiseConstructor: PromiseConstructor;
 
 	private static traverseSchemaProperties(node: JSONSchema, callback: (schema: JSONSchema) => void): void {
@@ -325,9 +325,9 @@ export class JSONSchemaService implements IJSONSchemaService {
 
 	private cachedSchemaForResource: { resource: string; resolvedSchema: PromiseLike<ResolvedSchema | undefined> } | undefined;
 
-	constructor(requestService?: SchemaRequestService, contextService?: WorkspaceContextService, promiseConstructor?: PromiseConstructor) {
+	constructor(mapperService: JsonSchemaMappingService, contextService?: WorkspaceContextService, promiseConstructor?: PromiseConstructor) {
 		this.contextService = contextService;
-		this.requestService = requestService;
+		this.mappingService = mapperService;
 		this.promiseConstructor = promiseConstructor || Promise;
 		this.callOnDispose = [];
 
@@ -453,52 +453,7 @@ export class JSONSchemaService implements IJSONSchemaService {
 	}
 
 	public loadSchema(url: string): PromiseLike<UnresolvedSchema> {
-		if (!this.requestService) {
-			const errorMessage = l10n.t('Unable to load schema from \'{0}\'. No schema request service available', toDisplayString(url));
-			return this.promise.resolve(new UnresolvedSchema(<JSONSchema>{}, [toDiagnostic(errorMessage, ErrorCode.SchemaResolveError, url)]));
-		}
-		return this.requestService(url).then(
-			content => {
-				if (!content) {
-					const errorMessage = l10n.t('Unable to load schema from \'{0}\': No content.', toDisplayString(url));
-					return new UnresolvedSchema(<JSONSchema>{}, [toDiagnostic(errorMessage, ErrorCode.SchemaResolveError, url)]);
-				}
-				const errors = [];
-				if (content.charCodeAt(0) === 65279) {
-					errors.push(toDiagnostic(l10n.t('Problem reading content from \'{0}\': UTF-8 with BOM detected, only UTF 8 is allowed.', toDisplayString(url)), ErrorCode.SchemaResolveError, url));
-					content = content.trimStart();
-				}
-
-				let schemaContent: JSONSchema = {};
-				const jsonErrors: Json.ParseError[] = [];
-				schemaContent = Json.parse(content, jsonErrors);
-				if (jsonErrors.length) {
-					errors.push(toDiagnostic(l10n.t('Unable to parse content from \'{0}\': Parse error at offset {1}.', toDisplayString(url), jsonErrors[0].offset), ErrorCode.SchemaResolveError, url));
-				}
-				return new UnresolvedSchema(schemaContent, errors);
-			},
-			(error: any) => {
-				let { message, code } = error;
-				if (typeof message !== 'string') {
-					let errorMessage = error.toString() as string;
-					const errorSplit = error.toString().split('Error: ');
-					if (errorSplit.length > 1) {
-						// more concise error message, URL and context are attached by caller anyways
-						errorMessage = errorSplit[1];
-					}
-					if (Strings.endsWith(errorMessage, '.')) {
-						errorMessage = errorMessage.substr(0, errorMessage.length - 1);
-					}
-					message = errorMessage;
-				}
-				let errorCode = ErrorCode.SchemaResolveError;
-				if (typeof code === 'number' && code < 0x10000) {
-					errorCode += code;
-				}
-				const errorMessage = l10n.t('Unable to load schema from \'{0}\': {1}.', toDisplayString(url), message);
-				return new UnresolvedSchema(<JSONSchema>{}, [toDiagnostic(errorMessage, errorCode, url)]);
-			}
-		);
+		return this.mappingService.getSchemaContent(url)
 	}
 
 	public resolveSchemaContent(schemaToResolve: UnresolvedSchema, handle: SchemaHandle): PromiseLike<ResolvedSchema> {
@@ -1408,16 +1363,4 @@ function normalizeResourceForMatching(resource: string): string {
 	} catch (e) {
 		return resource;
 	}
-}
-
-function toDisplayString(url: string) {
-	try {
-		const uri = URI.parse(url);
-		if (uri.scheme === 'file') {
-			return uri.fsPath;
-		}
-	} catch (e) {
-		// ignore
-	}
-	return url;
 }

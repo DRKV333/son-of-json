@@ -27,6 +27,7 @@ import {
 } from './jsonLanguageTypes.js';
 import { findLinks } from './services/jsonLinks.js';
 import { DocumentLink } from 'vscode-languageserver-types';
+import { JsonSchemaMappingService } from './services/jsonSchemaMappingService.js';
 
 export type JSONDocument = {
 	root: ASTNode | undefined;
@@ -61,7 +62,7 @@ export interface LanguageService {
 export function getLanguageService(params: LanguageServiceParams): LanguageService {
 	const promise = params.promiseConstructor || Promise;
 
-	const jsonSchemaService = new JSONSchemaService(params.schemaRequestService, params.workspaceContext, promise);
+	const jsonSchemaService = new JSONSchemaService(new JsonSchemaMappingService(promise, params.schemaRequestService), params.workspaceContext, promise);
 	jsonSchemaService.setSchemaContributions(schemaContributions);
 
 	const jsonCompletion = new JSONCompletion(jsonSchemaService, params.contributions, promise, params.clientCapabilities);

@@ -12,6 +12,7 @@ import * as url from 'url';
 import * as path from 'path';
 import { getLanguageService, JSONSchema, SchemaRequestService, TextDocument, MatchingSchema, LanguageService } from '../jsonLanguageService.js';
 import { DiagnosticSeverity, ErrorCode, Range, SchemaConfiguration } from '../jsonLanguageTypes.js';
+import { JsonSchemaMappingService } from '../services/jsonSchemaMappingService.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 
@@ -80,6 +81,10 @@ suite('JSON Schema', () => {
 		};
 	}
 
+	function newMockMappingService(schemas: { [uri: string]: JSONSchema } = {}, accesses: string[] = []): JsonSchemaMappingService {
+		return new JsonSchemaMappingService(Promise, newMockRequestService(schemas, accesses));
+	}
+
 	const workspaceContext = {
 		resolveRelativePath: (relativePath: string, resource: string) => {
 			return url.resolve(resource, relativePath);
@@ -145,7 +150,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main": {
@@ -175,7 +180,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs 2', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"http://json.schemastore.org/swagger-2.0": {
@@ -212,7 +217,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs 3', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -260,7 +265,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs 4', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -307,7 +312,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving escaped $refs', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -349,7 +354,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs to local $ids', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -392,7 +397,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs to local $anchors', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -432,7 +437,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$anchor is recognized in draft-2019-09 schemas', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -462,7 +467,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$anchor is not recognized in draft-07 schemas', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -491,7 +496,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Fragment anchors via $id work in draft-07 schemas', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -522,7 +527,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$anchor is not recognized in draft-06 schemas', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -549,7 +554,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$anchor is recognized in draft-2020-12 schemas', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -580,7 +585,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('No duplicate anchor error when same definition is referenced by anchor and JSON pointer', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		// The JSON pointer ref (#/$defs/foo) is listed before the anchor ref (#foo).
 		// traverseSchemaProperties visits $defs before properties, and properties
@@ -620,7 +625,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$anchor in draft-07 schema referenced via $ref from 2019-09 schema should not resolve', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService({
+		const service = new SchemaService.JSONSchemaService(newMockMappingService({
 			"https://example.com/schemas/draft07": {
 				"$schema": "http://json-schema.org/draft-07/schema#",
 				"$id": "https://example.com/schemas/draft07",
@@ -656,7 +661,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs to external $ids', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -703,7 +708,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving $refs to external $ids with same as local', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -744,7 +749,7 @@ suite('JSON Schema', () => {
 
 
 	test('Resolving external $ref two levels', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -788,7 +793,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving external $ref referenced multiple times', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -831,7 +836,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving external $ref to ref', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -868,7 +873,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving external $ref recursive', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -908,7 +913,7 @@ suite('JSON Schema', () => {
 
 
 	test('Resolving external $ref to already resolved schema', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -953,7 +958,7 @@ suite('JSON Schema', () => {
 
 
 	test('Resolving $refs 5', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -1000,7 +1005,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Recursive $refs to $ids', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main/schema1.json": {
@@ -1050,7 +1055,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('FileSchema', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -1078,7 +1083,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Array FileSchema', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -1109,7 +1114,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Missing subschema', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -1131,7 +1136,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Preloaded Schema', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id = 'https://myschemastore/test1';
 		const schema: JSONSchema = {
 			type: 'object',
@@ -1157,7 +1162,7 @@ suite('JSON Schema', () => {
 
 	test('Preloaded Schema, string as URI', async function () {
 		// for https://github.com/microsoft/monaco-editor/issues/2683
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id = 'a5f8f39b-c7ee-48f8-babe-b7146ed3c055';
 		const schema: JSONSchema = {
 			type: 'object',
@@ -1182,7 +1187,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Multiple matches', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id1 = 'https://myschemastore/test1';
 		const schema1: JSONSchema = {
 			type: 'object',
@@ -1214,7 +1219,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('External Schema', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id = 'https://myschemastore/test1';
 		const schema: JSONSchema = {
 			type: 'object',
@@ -1240,7 +1245,7 @@ suite('JSON Schema', () => {
 
 
 	test('Resolving in-line $refs', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id = 'https://myschemastore/test1';
 
 		const schema: JSONSchema = {
@@ -1275,7 +1280,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Resolving in-line $refs automatically for external schemas', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id = 'https://myschemastore/test1';
 		const schema: JSONSchema = {
 			id: 'test://schemas/main',
@@ -1309,7 +1314,7 @@ suite('JSON Schema', () => {
 
 
 	test('Clearing External Schemas', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id1 = 'http://myschemastore/test1';
 		const schema1: JSONSchema = {
 			type: 'object',
@@ -1345,7 +1350,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Schema contributions', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -1403,7 +1408,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('Exclusive file patterns', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		service.setSchemaContributions({
 			schemas: {
@@ -1568,7 +1573,7 @@ suite('JSON Schema', () => {
 
 	test('Resolving circular $refs', async function () {
 
-		const service: SchemaService.IJSONSchemaService = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service: SchemaService.IJSONSchemaService = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		const input = {
 			"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
@@ -1606,7 +1611,7 @@ suite('JSON Schema', () => {
 
 	test('Resolving circular $refs, invalid document', async function () {
 
-		const service: SchemaService.IJSONSchemaService = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service: SchemaService.IJSONSchemaService = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		const input = {
 			"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
@@ -1634,7 +1639,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$refs in $ref', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id0 = "foo://bar/bar0";
 		const id1 = "foo://bar/bar1";
 		const schema0: JSONSchema = {
@@ -1660,7 +1665,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$refs in $ref - circular', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main": {
@@ -1701,7 +1706,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$refs in $ref - circular with $anchor', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main": {
@@ -1737,7 +1742,7 @@ suite('JSON Schema', () => {
 	});
 
 	test('$refs in $ref - circular 2', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main": {
@@ -1779,7 +1784,7 @@ suite('JSON Schema', () => {
 
 
 	test('$refs in $ref - across files', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				"https://myschemastore/main1": {
@@ -1820,7 +1825,7 @@ suite('JSON Schema', () => {
 
 
 	test('$refs with encoded characters', async function () {
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		const id0 = "foo://bar/bar0";
 		const schema: JSONSchema = {
 			definitions: {
@@ -1844,7 +1849,7 @@ suite('JSON Schema', () => {
 
 
 	test('Validate Azure Resource Definition', async function () {
-		const service: SchemaService.IJSONSchemaService = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service: SchemaService.IJSONSchemaService = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 
 		const input = {
 			"$schema": "http://schema.management.azure.com/schemas/2015-01-01/deploymentTemplate.json#",
@@ -2614,7 +2619,7 @@ suite('JSON Schema', () => {
 	test('duplicate $dynamicAnchor is reported as a schema resolution error', async function () {
 		// In 2020-12 a $dynamicAnchor also declares a plain-name anchor, so two
 		// different nodes claiming the same name in one resource is a conflict.
-		const service = new SchemaService.JSONSchemaService(newMockRequestService(), workspaceContext);
+		const service = new SchemaService.JSONSchemaService(newMockMappingService(), workspaceContext);
 		service.setSchemaContributions({
 			schemas: {
 				'https://myschemastore/dup': {

@@ -209,6 +209,8 @@ export interface SchemaConfiguration {
 	 * if the document that is validated has the folderUri as parent
 	 */
 	folderUri?: string;
+
+	retrievalUri?: string;
 }
 
 export interface WorkspaceContextService {

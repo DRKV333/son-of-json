@@ -4,79 +4,57 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { TextDocument } from 'vscode-languageserver';
+import { LruTtlCache } from './lruTtlCache.js';
 
-export interface LanguageModelCache<T> {
+interface CacheEntry<T> {
+	version: number;
+	languageId: string;
+	languageModel: T;
+}
+
+export interface ILanguageModelCache<T> {
 	get(document: TextDocument): T;
 	onDocumentRemoved(document: TextDocument): void;
 	dispose(): void;
 }
 
-export function getLanguageModelCache<T>(maxEntries: number, cleanupIntervalTimeInSec: number, parse: (document: TextDocument) => T): LanguageModelCache<T> {
-	let languageModels: { [uri: string]: { version: number; languageId: string; cTime: number; languageModel: T } } = {};
-	let nModels = 0;
+/**
+ * Caches parsed language models per document, bounded by an LRU/TTL cache:
+ * a cached model is reused while the document keeps the same version and
+ * language id, and is re-parsed otherwise.
+ */
+export class LanguageModelCache<T> implements ILanguageModelCache<T> {
 
-	let cleanupInterval: NodeJS.Timeout | undefined = undefined;
-	if (cleanupIntervalTimeInSec > 0) {
-		cleanupInterval = setInterval(() => {
-			const cutoffTime = Date.now() - cleanupIntervalTimeInSec * 1000;
-			const uris = Object.keys(languageModels);
-			for (const uri of uris) {
-				const languageModelInfo = languageModels[uri];
-				if (languageModelInfo.cTime < cutoffTime) {
-					delete languageModels[uri];
-					nModels--;
-				}
-			}
-		}, cleanupIntervalTimeInSec * 1000);
+	private readonly cache: LruTtlCache<string, CacheEntry<T>>;
+
+	constructor(
+		maxEntries: number,
+		cleanupIntervalTimeInSec: number,
+		private readonly parse: (document: TextDocument) => T
+	) {
+		this.cache = new LruTtlCache<string, CacheEntry<T>>(
+			maxEntries,
+			cleanupIntervalTimeInSec
+		);
 	}
 
-	return {
-		get(document: TextDocument): T {
-			const version = document.version;
-			const languageId = document.languageId;
-			const languageModelInfo = languageModels[document.uri];
-			if (languageModelInfo && languageModelInfo.version === version && languageModelInfo.languageId === languageId) {
-				languageModelInfo.cTime = Date.now();
-				return languageModelInfo.languageModel;
-			}
-			const languageModel = parse(document);
-			languageModels[document.uri] = { languageModel, version, languageId, cTime: Date.now() };
-			if (!languageModelInfo) {
-				nModels++;
-			}
-
-			if (nModels > maxEntries) {
-				let oldestTime = Number.MAX_VALUE;
-				let oldestUri = null;
-				for (const uri in languageModels) {
-					const languageModelInfo = languageModels[uri];
-					if (languageModelInfo.cTime < oldestTime) {
-						oldestUri = uri;
-						oldestTime = languageModelInfo.cTime;
-					}
-				}
-				if (oldestUri) {
-					delete languageModels[oldestUri];
-					nModels--;
-				}
-			}
-			return languageModel;
-
-		},
-		onDocumentRemoved(document: TextDocument) {
-			const uri = document.uri;
-			if (languageModels[uri]) {
-				delete languageModels[uri];
-				nModels--;
-			}
-		},
-		dispose() {
-			if (typeof cleanupInterval !== 'undefined') {
-				clearInterval(cleanupInterval);
-				cleanupInterval = undefined;
-				languageModels = {};
-				nModels = 0;
-			}
+	get(document: TextDocument): T {
+		const version = document.version;
+		const languageId = document.languageId;
+		const cached = this.cache.get(document.uri);
+		if (cached && cached.version === version && cached.languageId === languageId) {
+			return cached.languageModel;
 		}
-	};
+		const languageModel = this.parse(document);
+		this.cache.set(document.uri, { languageModel, version, languageId });
+		return languageModel;
+	}
+
+	onDocumentRemoved(document: TextDocument): void {
+		this.cache.delete(document.uri);
+	}
+
+	dispose(): void {
+		this.cache.dispose();
+	}
 }

@@ -12,7 +12,7 @@ import {
 import { runSafe, runSafeAsync } from './utils/runner.js';
 import { DiagnosticsSupport, registerDiagnosticsPullSupport, registerDiagnosticsPushSupport } from './utils/validation.js';
 import { TextDocument, JSONDocument, getLanguageService, DocumentLanguageSettings, SchemaConfiguration, ClientCapabilities, Range, Position, SeverityLevel } from 'vscode-json-languageservice';
-import { getLanguageModelCache } from './languageModelCache.js';
+import { LanguageModelCache } from './languageModelCache.js';
 import { Utils, URI } from 'vscode-uri';
 import * as l10n from '@vscode/l10n';
 import { DocumentSortingRequest, ForceValidateAllRequest, ForceValidateRequest, ISchemaAssociations, LanguageStatusRequest, SchemaAssociationNotification, SchemaContentChangeNotification, ValidateContentRequest, VSCodeContentRequest } from 'son-of-json-shared/messageTypes.js';
@@ -343,7 +343,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 		}
 	});
 
-	const jsonDocuments = getLanguageModelCache<JSONDocument>(10, 60, document => languageService.parseJSONDocument(document));
+	const jsonDocuments = new LanguageModelCache<JSONDocument>(10, 60, (document: TextDocument) => languageService.parseJSONDocument(document));
 	documents.onDidClose(e => {
 		jsonDocuments.onDocumentRemoved(e.document);
 	});

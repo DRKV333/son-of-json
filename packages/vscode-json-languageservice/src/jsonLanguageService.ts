@@ -28,6 +28,7 @@ import {
 import { findLinks } from './services/jsonLinks.js';
 import { DocumentLink } from 'vscode-languageserver-types';
 import { JsonSchemaMappingService } from './services/jsonSchemaMappingService.js';
+import { LanguageModelCache } from './languageModelCache.js';
 
 export type JSONDocument = {
 	root: ASTNode | undefined;
@@ -39,6 +40,7 @@ export interface LanguageService {
 	configure(settings: LanguageSettings): void;
 	doValidation(document: TextDocument, jsonDocument: JSONDocument, documentSettings?: DocumentLanguageSettings, schema?: JSONSchema): PromiseLike<Diagnostic[]>;
 	parseJSONDocument(document: TextDocument): JSONDocument;
+	removeDocument(document: TextDocument): void;
 	newJSONDocument(rootNode: ASTNode | undefined, syntaxDiagnostics?: Diagnostic[], comments?: Range[]): JSONDocument;
 	resetSchema(uri: string): boolean;
 	getMatchingSchemas(document: TextDocument, jsonDocument: JSONDocument, schema?: JSONSchema): PromiseLike<MatchingSchema[]>;
@@ -56,6 +58,7 @@ export interface LanguageService {
 	findLinks(document: TextDocument, doc: JSONDocument): PromiseLike<DocumentLink[]>;
 	format(document: TextDocument, range: Range | undefined, options: FormattingOptions): TextEdit[];
 	sort(document: TextDocument, options: SortOptions): TextEdit[];
+	dispose(): void
 }
 
 
@@ -69,6 +72,7 @@ export function getLanguageService(params: LanguageServiceParams): LanguageServi
 	const jsonHover = new JSONHover(jsonSchemaService, params.contributions, promise);
 	const jsonDocumentSymbols = new JSONDocumentSymbols(jsonSchemaService);
 	const jsonValidation = new JSONValidation(jsonSchemaService, promise);
+	const languageModelCache = new LanguageModelCache(10, 60);
 
 	return {
 		configure: (settings: LanguageSettings) => {
@@ -79,7 +83,8 @@ export function getLanguageService(params: LanguageServiceParams): LanguageServi
 		resetSchema: (uri: string) => jsonSchemaService.onResourceChange(uri),
 		doValidation: jsonValidation.doValidation.bind(jsonValidation),
 		getLanguageStatus: jsonValidation.getLanguageStatus.bind(jsonValidation),
-		parseJSONDocument: (document: TextDocument) => parseJSON(document, { collectComments: true }),
+		parseJSONDocument: languageModelCache.get.bind(languageModelCache),
+		removeDocument: languageModelCache.onDocumentRemoved.bind(languageModelCache),
 		newJSONDocument: (root: ASTNode | undefined, diagnostics?: Diagnostic[], comments?: Range[]) => newJSONDocument(root, diagnostics, comments),
 		getMatchingSchemas: jsonSchemaService.getMatchingSchemas.bind(jsonSchemaService),
 		doResolve: jsonCompletion.doResolve.bind(jsonCompletion),
@@ -94,6 +99,10 @@ export function getLanguageService(params: LanguageServiceParams): LanguageServi
 		findDefinition: () => Promise.resolve([]),
 		findLinks,
 		format: (document: TextDocument, range: Range | undefined, options: FormattingOptions) => format(document, options, range),
-		sort: (document: TextDocument, options: FormattingOptions) => sort(document, options)
+		sort: (document: TextDocument, options: FormattingOptions) => sort(document, options),
+		dispose() {
+			jsonSchemaService.dispose();
+			languageModelCache.dispose();
+		}
 	};
 }

@@ -5,7 +5,7 @@
 
 import { getLanguageService, ClientCapabilities, Range, TextDocument } from '../jsonLanguageService.js';
 import * as assert from 'assert';
-import { suite, test } from 'node:test';
+import { suite, test, after } from 'node:test';
 
 const applyEdits = TextDocument.applyEdits;
 
@@ -481,5 +481,9 @@ suite('JSON Formatter', () => {
 		].join('\n');
 
 		format(content, expected);
+	});
+
+	after(() => {
+		ls.dispose();
 	});
 });

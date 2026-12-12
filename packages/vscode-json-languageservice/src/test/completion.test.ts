@@ -83,6 +83,7 @@ suite('JSON Completion', () => {
 					assertCompletion(list!, item, document, offset);
 				}
 			}
+			ls.dispose();
 		});
 	};
 

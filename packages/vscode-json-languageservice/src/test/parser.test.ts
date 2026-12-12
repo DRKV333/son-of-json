@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { suite, test } from 'node:test';
+import { suite, test, after } from 'node:test';
 import { getNodePath, getNodeValue, JSONDocument } from '../parser/jsonParser.js';
 import { TextDocument, Range, ErrorCode, ASTNode, ObjectASTNode, getLanguageService, JSONSchema, SchemaDraft } from '../jsonLanguageService.js';
 import { DiagnosticSeverity } from 'vscode-languageserver-types';
@@ -29,9 +29,9 @@ suite('JSON Parser', () => {
 
 	function toDocument(text: string): { textDoc: TextDocument, jsonDoc: JSONDocument } {
 		const textDoc = TextDocument.create('foo://bar/file.json', 'json', 0, text);
-
 		const ls = getLanguageService({});
 		const jsonDoc = ls.parseJSONDocument(textDoc) as JSONDocument;
+		ls.dispose();
 		return { textDoc, jsonDoc };
 	}
 
@@ -2890,6 +2890,7 @@ suite('JSON Parser', () => {
 		res = await ls.doValidation(textDoc, jsonDoc, { trailingCommas: 'ignore' }, schema);
 		assert.strictEqual(res.length, 1);
 		assert.strictEqual(res[0].message, 'Missing property "foo".');
+		ls.dispose();
 	});
 
 	test('validate DocumentLanguageSettings: comments', async function () {
@@ -2915,6 +2916,7 @@ suite('JSON Parser', () => {
 		assert.strictEqual(res[0].message, 'Comments are not permitted in JSON.');
 		assert.strictEqual(res[0].severity, DiagnosticSeverity.Warning);
 
+		ls.dispose();
 	});
 
 	test('discriminator optimization: object with const property - oneOf', function () {
@@ -3653,6 +3655,7 @@ suite('JSON Parser', () => {
 
 		let res = await ls.doValidation(textDoc, jsonDoc, undefined, schema);
 		assert.strictEqual(res.length, 0);
+		ls.dispose();
 	});
 
 	test('Validation should not take exponential time for recursive schemas with enum discriminators', async function() {
@@ -3687,6 +3690,7 @@ suite('JSON Parser', () => {
 		// Validation should finish well under 10ms. Before the `enum` optimization,
 		// this produced 4.7 million branch iterations and took nearly 5,000ms.
 		assert.ok(endTime - startTime < 100, "Validation took too long! Exponential scaling detected.");
+		ls.dispose();
 	});
 
 	test('$recursiveRef without $recursiveAnchor works like $ref', function () {
@@ -3831,5 +3835,4 @@ suite('JSON Parser', () => {
 			assert.strictEqual(semanticErrors!.length, 1, 'bar should be unevaluated when foo is absent');
 		}
 	});
-
 });

@@ -26,7 +26,9 @@ suite('JSON Document Symbols', () => {
 
 		const document = TextDocument.create(uri, 'json', 0, value);
 		const jsonDoc = ls.parseJSONDocument(document);
-		return ls.findDocumentSymbols(document, jsonDoc, context);
+		const result = ls.findDocumentSymbols(document, jsonDoc, context);
+		ls.dispose();
+		return result;
 	}
 
 	function getHierarchicalOutline(value: string, context?: { resultLimit?: number }): DocumentSymbol[] {
@@ -35,7 +37,9 @@ suite('JSON Document Symbols', () => {
 
 		const document = TextDocument.create(uri, 'json', 0, value);
 		const jsonDoc = ls.parseJSONDocument(document);
-		return ls.findDocumentSymbols2(document, jsonDoc, context);
+		const result = ls.findDocumentSymbols2(document, jsonDoc, context);
+		ls.dispose();
+		return result;
 	}
 
 	function assertColors(value: string, schema: JsonSchema.JSONSchema, expectedOffsets: number[], expectedColors: Color[]): PromiseLike<any> {
@@ -52,6 +56,7 @@ suite('JSON Document Symbols', () => {
 			assert.deepEqual(actualOffsets, expectedOffsets);
 			const actualColors = colorInfos.map(r => r.color);
 			assert.deepEqual(actualColors, expectedColors);
+			ls.dispose();
 		});
 	}
 
@@ -65,6 +70,7 @@ suite('JSON Document Symbols', () => {
 		const result = ls.getColorPresentations(document, doc, color, range);
 		assert.deepEqual(result.map(r => r.label), expected);
 		assert.deepEqual(result.map(r => r.textEdit), expected.map(l => TextEdit.replace(range, JSON.stringify(l))));
+		ls.dispose();
 	}
 
 	function assertOutline(value: string, expected: any[], message?: string) {

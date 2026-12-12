@@ -14,8 +14,9 @@ interface ExpectedIndentRange {
 }
 
 function assertRanges(lines: string[], expected: ExpectedIndentRange[], nRanges?: number): void {
+	const ls = getLanguageService({});
 	let document = TextDocument.create('test://foo/bar.json', 'json', 1, lines.join('\n'));
-	let actual = getLanguageService({}).getFoldingRanges(document, { rangeLimit: nRanges });
+	let actual = ls.getFoldingRanges(document, { rangeLimit: nRanges });
 
 	let actualRanges = [];
 	for (let i = 0; i < actual.length; i++) {
@@ -23,6 +24,7 @@ function assertRanges(lines: string[], expected: ExpectedIndentRange[], nRanges?
 	}
 	actualRanges = actualRanges.sort((r1, r2) => r1.startLine - r2.startLine);
 	assert.deepEqual(actualRanges, expected);
+	ls.dispose();
 }
 
 function r(startLine: number, endLine: number, kind?: string): ExpectedIndentRange {

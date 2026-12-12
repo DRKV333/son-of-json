@@ -118,6 +118,7 @@ suite('JSON Schema', () => {
 		const diagnostics = await ls.doValidation(textDoc, jsonDoc);
 
 		assert.deepStrictEqual(diagnostics, []);
+		ls.dispose();
 	});
 
 	test('External references across nested schema keywords are prefetched', async function () {
@@ -147,6 +148,7 @@ suite('JSON Schema', () => {
 		await ls.doValidation(textDoc, jsonDoc, {}, schema);
 
 		assert.ok(secondRequestedBeforeFirstResolved, 'Expected sibling external schemas to be requested concurrently');
+		ls.dispose();
 	});
 
 	test('Resolving $refs', async function () {
@@ -1457,6 +1459,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder/rampart.json', 'file:///folder/part.json/no.part.json', 'file:///folder/foo?part.json', 'file:///folder/foo#part.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching, match files starting with dots', async function () {
@@ -1467,6 +1470,7 @@ suite('JSON Schema', () => {
 		const positives = ['vscode-userdata:/home/martin/.config/Code%20-%20Insiders/User/settings.json'];
 
 		assertMatchingSchemas(ls, positives, []);
+	ls.dispose();
 	});
 
 
@@ -1480,6 +1484,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder/rampart.json', 'file:///folder/part.json/no.part.json', 'file:///folder/foo?part.json', 'file:///folder/foo#part.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a literal pattern, and denotes a path', async function () {
@@ -1491,6 +1496,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder/part.json', 'file:///folder/.take/part.json', 'file:///folder/take.part.json', 'file:///folder/take/part.json/no.part.json', 'file:///folder/take?part.json', 'file:///folder/foo?take/part.json', 'file:///folder/take#part.json', 'file:///folder/foo#take/part.json', 'file:///folder/take/no/part.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a wildcard pattern, contains no double-star, and denotes filename only', async function () {
@@ -1502,6 +1508,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder/a.bar.json', 'file:///folder/foo?a.foo.json', 'file:///folder/foo#a.foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a wildcard pattern, contains no double-star, and denotes a path', async function () {
@@ -1513,6 +1520,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder/a.bar.json', 'file:///folder/foo/bar.json', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json', 'file:///folder/foo/bar.json?f=true', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json?f=true', 'file:///folder/foo/bar.json#f=true', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json#f=true', 'file:///folder/foo/bar.json/bat/bar.json', 'file:///folder/foo.bar.json', 'file:///folder/foo.bat/bar.json', 'file:///folder/foo/bar.json/bat.json', 'file:///folder/.foo/bar.json', 'file:///folder/.foo/bat/bar.json', 'file:///folder/.foo/bat/man/bar.json', 'file:///folder/foo?foo/bar.json', 'file:///folder/foo?foo/bat/bar.json', 'file:///folder/foo?foo/bat/man/bar.json', 'file:///folder/foo#foo/bar.json', 'file:///folder/foo#foo/bat/bar.json', 'file:///folder/foo#foo/bat/man/bar.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a wildcard pattern, contains double-star, and denotes a path', async function () {
@@ -1524,6 +1532,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder/a.bar.json', 'file:///folder/foo.bar.json', 'file:///folder/foo.bat/bar.json', 'file:///folder/foo/bar.json/bat.json', 'file:///folder/.foo/bar.json', 'file:///folder/.foo/bat/bar.json', 'file:///folder/.foo/bat/man/bar.json', 'file:///folder/foo?foo/bar.json', 'file:///folder/foo?foo/bat/bar.json', 'file:///folder/foo?foo/bat/man/bar.json', 'file:///folder/foo#foo/bar.json', 'file:///folder/foo#foo/bat/bar.json', 'file:///folder/foo#foo/bat/man/bar.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching with folder URI ', async function () {
@@ -1535,6 +1544,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder/foo.json', 'file:///folder11/foo.json', 'file:///folder2/foo/foo.json', 'file:///folder2/foo/can/be/as/deep/as/the/ocean/floor/foo.json', 'file:///folder2/foo/foo.json?f=true'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching with folder URI ending with slash', async function () {
@@ -1546,6 +1556,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///folder1/foo.json', 'file:///folder1/parent/folder1/foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching with encoding in folder URI', async function () {
@@ -1557,6 +1568,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///d:/parent/folder1/foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 	test('Schema matching with encoding in folder URI 2', async function () {
@@ -1568,6 +1580,7 @@ suite('JSON Schema', () => {
 		const negatives = ['file:///d:/parent/folder1/foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
+	ls.dispose();
 	});
 
 
@@ -2080,6 +2093,7 @@ suite('JSON Schema', () => {
 		validation = await ls.doValidation(testDoc.textDoc, testDoc.jsonDoc);
 		assert.deepStrictEqual(validation.map(v => v.message), ['Incorrect type. Expected "boolean".']);
 		assert.deepStrictEqual([], accesses); // b is not depended anymore
+	ls.dispose();
 	});
 
 	test('resetSchema clears current document schema cache when not using $schema property', async function () {
@@ -2132,6 +2146,7 @@ suite('JSON Schema', () => {
 		validation = await ls.doValidation(testDoc.textDoc, testDoc.jsonDoc);
 		assert.deepStrictEqual(validation.map(v => v.message), []);
 		assert.deepStrictEqual([schemaUri], accesses);
+	ls.dispose();
 	});
 
 	test('getMatchingSchemas', async function () {
@@ -2188,6 +2203,7 @@ suite('JSON Schema', () => {
 		assertMatchingSchema(ms, 7, 'foo');
 		assertMatchingSchema(ms, 14, 'bar');
 		assertMatchingSchema(ms, 22, 'baz');
+	ls.dispose();
 	});
 
 	test('schema resolving severity', async function () {
@@ -2214,6 +2230,7 @@ suite('JSON Schema', () => {
 			assert.strictEqual(resolveError!.length, 1);
 			assert.strictEqual(resolveError![0].severity, DiagnosticSeverity.Warning);
 		}
+	ls.dispose();
 	});
 
 	test('schema with severity', async function () {
@@ -2282,6 +2299,7 @@ suite('JSON Schema', () => {
 			const semanticErrors = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(semanticErrors!.length, 0);
 		}
+	ls.dispose();
 	});
 
 	test('getLanguageStatus', async function () {
@@ -2335,6 +2353,7 @@ suite('JSON Schema', () => {
 			assert.deepStrictEqual(info.schemas, ['foo://bar/folder/schema3.json']);
 		}
 
+	ls.dispose();
 	});
 
 	test('access json-schema.org with https', async function () {
@@ -2360,6 +2379,7 @@ suite('JSON Schema', () => {
 		let validation = await ls.doValidation(testDoc.textDoc, testDoc.jsonDoc);
 		assert.deepStrictEqual(validation.map(v => v.message), ['Value must be 3.']);
 		assert.deepStrictEqual([httpsUrl], accesses);
+	ls.dispose();
 	});
 
 	test('combined schemas and URIs without host', async function () {
@@ -2410,6 +2430,7 @@ suite('JSON Schema', () => {
 			const res = await ls.doValidation(textDoc, jsonDoc);
 		}
 
+	ls.dispose();
 	});
 
 	test('validate against draft-2019-09', async function () {
@@ -2432,6 +2453,7 @@ suite('JSON Schema', () => {
 			const resolveError = await ls.doValidation(textDoc, jsonDoc, { schemaRequest: 'error' });
 			assert.deepStrictEqual(resolveError, []);
 		}
+	ls.dispose();
 	});
 
 	test('validate against draft-2020-12', async function () {
@@ -2454,6 +2476,7 @@ suite('JSON Schema', () => {
 			const resolveError = await ls.doValidation(textDoc, jsonDoc, { schemaRequest: 'error' });
 			assert.deepStrictEqual(resolveError, []);
 		}
+	ls.dispose();
 	});
 
 	test('schema with $vocabulary is supported', async function () {
@@ -2472,6 +2495,7 @@ suite('JSON Schema', () => {
 		const validation = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 
 		assert.strictEqual(validation.length, 0);
+	ls.dispose();
 	});
 
 	test('schema with $dynamicAnchor is supported', async function () {
@@ -2487,6 +2511,7 @@ suite('JSON Schema', () => {
 		const validation = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 
 		assert.strictEqual(validation.length, 0);
+	ls.dispose();
 	});
 
 	test('schema with $dynamicRef is supported', async function () {
@@ -2513,6 +2538,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 			assert.ok(validation.length > 0);
 		}
+	ls.dispose();
 	});
 
 	test('schema with $dynamicRef and $dynamicAnchor together is supported', async function () {
@@ -2534,6 +2560,7 @@ suite('JSON Schema', () => {
 		const validation = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 
 		assert.strictEqual(validation.length, 0);
+	ls.dispose();
 	});
 
 	test('$dynamicRef applies alongside sibling keywords', async function () {
@@ -2563,6 +2590,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 			assert.ok(validation.length > 0, 'sibling maxLength alongside $dynamicRef should be enforced');
 		}
+	ls.dispose();
 	});
 
 	test('$dynamicRef is ignored as an unknown keyword before 2020-12', async function () {
@@ -2587,6 +2615,7 @@ suite('JSON Schema', () => {
 		const validation = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 
 		assert.strictEqual(validation.length, 0);
+	ls.dispose();
 	});
 
 	test('$dynamicAnchor on a sub-schema shared by reference is registered once', async function () {
@@ -2614,6 +2643,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 			assert.ok(validation.length > 0, 'shared sub-schema should still enforce its type');
 		}
+	ls.dispose();
 	});
 
 	test('duplicate $dynamicAnchor is reported as a schema resolution error', async function () {
@@ -2693,6 +2723,7 @@ suite('JSON Schema', () => {
 			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, base);
 			assert.strictEqual(v.length, 0, 'base default should permit any element: ' + JSON.stringify(v));
 		}
+	ls.dispose();
 	});
 
 	test('$dynamicRef override resolves across external documents', async function () {
@@ -2745,13 +2776,17 @@ suite('JSON Schema', () => {
 
 		{
 			const { textDoc, jsonDoc } = toDocument(JSON.stringify({ elements: [{ a: 1 }] }));
-			const v = await makeLs().doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
+			const ls = makeLs();
+			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
 			assert.strictEqual(v.length, 0, 'strict element should be valid through external override: ' + JSON.stringify(v));
+			ls.dispose();
 		}
 		{
 			const { textDoc, jsonDoc } = toDocument(JSON.stringify({ elements: [{ b: 1 }] }));
-			const v = await makeLs().doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
+			const ls = makeLs();
+			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
 			assert.ok(v.length > 0, 'external override should reject an element missing "a"');
+			ls.dispose();
 		}
 	});
 
@@ -2802,14 +2837,18 @@ suite('JSON Schema', () => {
 
 		{
 			const { textDoc, jsonDoc } = toDocument(JSON.stringify({ val: 1 }));
-			const v = await makeLs().doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
+			const ls = makeLs();
+			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
 			assert.strictEqual(v.length, 0, 'integer should satisfy the external override: ' + JSON.stringify(v));
+			ls.dispose();
 		}
 		{
 			// 1.5 is a valid number (the base default) but not an integer (the override).
 			const { textDoc, jsonDoc } = toDocument(JSON.stringify({ val: 1.5 }));
-			const v = await makeLs().doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
+			const ls = makeLs();
+			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, makeConsumer());
 			assert.ok(v.length > 0, 'external override (integer) should reject a non-integer number');
+			ls.dispose();
 		}
 	});
 
@@ -2836,6 +2875,7 @@ suite('JSON Schema', () => {
 			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 			assert.ok(v.length > 0, 'non-bookended $dynamicRef should still enforce the target schema');
 		}
+	ls.dispose();
 	});
 
 	test('$dynamicRef with a JSON-pointer fragment behaves like a plain $ref', async function () {
@@ -2860,6 +2900,7 @@ suite('JSON Schema', () => {
 			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 			assert.ok(v.length > 0);
 		}
+	ls.dispose();
 	});
 
 	test('$dynamicRef resolves through an external schema', async function () {
@@ -2888,6 +2929,7 @@ suite('JSON Schema', () => {
 			const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 			assert.ok(v.length > 0, 'external $dynamicRef should reject a non-string');
 		}
+	ls.dispose();
 	});
 
 	test('$dynamicRef is ignored as an unknown keyword in draft 2019-09', async function () {
@@ -2909,6 +2951,7 @@ suite('JSON Schema', () => {
 		const { textDoc, jsonDoc } = toDocument(JSON.stringify({ list: 'not-an-array' }));
 		const v = await ls.doValidation(textDoc, jsonDoc, { schemaValidation: 'warning' }, schema);
 		assert.strictEqual(v.length, 0);
+	ls.dispose();
 	});
 
 	suite('Vocabulary Support (JSON Schema 2019-09+)', () => {
@@ -2931,6 +2974,7 @@ suite('JSON Schema', () => {
 			const invalidValidation = await ls.doValidation(invalidDoc, invalidJsonDoc, {}, schema);
 			assert.strictEqual(invalidValidation.length, 1);
 			assertInMessage(invalidValidation[0].message, 'minimum');
+		ls.dispose();
 		});
 
 		test('meta-schema with only applicator vocabulary should ignore validation keywords', async function () {
@@ -2965,6 +3009,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('5');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'Validation keywords should be ignored when validation vocabulary is not active');
+		ls.dispose();
 		});
 
 		test('meta-schema with validation vocabulary should process validation keywords', async function () {
@@ -2998,6 +3043,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1);
 			assertInMessage(validation[0].message, 'minimum');
+		ls.dispose();
 		});
 
 		test('applicator keywords work when validation vocabulary is disabled', async function () {
@@ -3033,6 +3079,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{}');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'Validation keywords like "required" should be ignored');
+		ls.dispose();
 		});
 
 		test('draft-06 schemas should not use vocabulary filtering', async function () {
@@ -3050,6 +3097,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1);
 			assertInMessage(validation[0].message, 'minimum', 'Draft-06 schemas should process all keywords');
+		ls.dispose();
 		});
 
 		test('draft-07 schemas should not use vocabulary filtering', async function () {
@@ -3067,6 +3115,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1);
 			assertInMessage(validation[0].message, 'minimum', 'Draft-07 schemas should process all keywords');
+		ls.dispose();
 		});
 
 		test('meta-schema without $vocabulary should process all keywords', async function () {
@@ -3096,6 +3145,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1);
 			assertInMessage(validation[0].message, 'minimum', 'Schemas using metaschemas without $vocabulary should process all keywords');
+		ls.dispose();
 		});
 
 		test('vocabularies with required=false should still be processed', async function () {
@@ -3128,6 +3178,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1);
 			assertInMessage(validation[0].message, 'minimum', 'Optional (required=false) vocabularies should still be processed');
+		ls.dispose();
 		});
 
 		test('format-annotation vocabulary should not produce validation errors', async function () {
@@ -3160,6 +3211,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('"not-an-email"');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'format-annotation vocabulary should not produce validation errors');
+		ls.dispose();
 		});
 
 		test('format-assertion vocabulary should produce validation errors', async function () {
@@ -3193,6 +3245,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'format-assertion vocabulary should produce validation errors');
 			assertInMessage(getMessageText(validation[0].message).toLowerCase(), 'e-mail', 'Error should mention e-mail format');
+		ls.dispose();
 		});
 
 		test('2019-09 optional format vocabulary should be annotation-only (no errors)', async function () {
@@ -3225,6 +3278,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('"not-an-email"');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'Optional 2019-09 format vocabulary should be annotation-only');
+		ls.dispose();
 		});
 
 		test('no format vocabulary should not produce format errors', async function () {
@@ -3256,6 +3310,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('"not-an-email"');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'format keyword should be ignored when format vocabulary is not active');
+		ls.dispose();
 		});
 
 		test('schema without $vocabulary should validate format (backward compatibility)', async function () {
@@ -3271,6 +3326,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'Format should be validated when no vocabulary constraints exist');
 			assertInMessage(getMessageText(validation[0].message).toLowerCase(), 'e-mail', 'Error should mention e-mail format');
+		ls.dispose();
 		});
 
 		test('format should not validate by default for 2019-09 schemas', async function () {
@@ -3285,6 +3341,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('"not-an-email"');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'Format should be annotation-only by default in 2019-09');
+		ls.dispose();
 		});
 
 		test('format should not validate by default for 2020-12 schemas', async function () {
@@ -3299,6 +3356,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('"not-an-email"');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'Format should be annotation-only by default in 2020-12');
+		ls.dispose();
 		});
 
 		test('format should validate for draft-07 schemas', async function () {
@@ -3314,6 +3372,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'Format should validate for draft-07');
 			assertInMessage(getMessageText(validation[0].message).toLowerCase(), 'e-mail', 'Error should mention e-mail format');
+		ls.dispose();
 		});
 
 		test('vocabulary-disable: custom dialect disabling validation vocab with $ref to standard schema', async function () {
@@ -3365,6 +3424,7 @@ suite('JSON Schema', () => {
 			// Applicator keyword (false subschema) should still work
 			const fooErrors = validation.filter(v => messageContains(v.message, 'not allowed') || messageContains(v.message, 'foo'));
 			assert.ok(fooErrors.length > 0, '"false" subschema should still produce an error (applicator vocab is active)');
+		ls.dispose();
 		});
 
 		test('vocabulary-disable: works with relative $schema URI', async function () {
@@ -3420,6 +3480,7 @@ suite('JSON Schema', () => {
 			// Applicator keyword (false subschema) should still work
 			const fooErrors = validation.filter(v => messageContains(v.message, 'not allowed') || messageContains(v.message, 'foo'));
 			assert.ok(fooErrors.length > 0, '"false" subschema should still produce an error with relative dialect URI');
+		ls.dispose();
 		});
 
 		test('vocabulary-format-enable: 2019-09 required format vocab produces validation errors', async function () {
@@ -3464,6 +3525,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			const formatErrors = validation.filter(v => messageContains(v.message, 'date') || messageContains(v.message, 'RFC3339'));
 			assert.strictEqual(formatErrors.length, 1, 'Required 2019-09 format vocab should produce format errors');
+		ls.dispose();
 		});
 	});
 
@@ -3483,6 +3545,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "bar": 1 }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'dependentRequired should be ignored in draft-07');
+		ls.dispose();
 		});
 
 		test('dependentRequired should work in 2019-09', async function () {
@@ -3499,6 +3562,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "bar": 1 }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'dependentRequired should work in 2019-09');
+		ls.dispose();
 		});
 
 		test('dependentSchemas should not work in draft-07', async function () {
@@ -3517,6 +3581,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "bar": 1 }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'dependentSchemas should be ignored in draft-07');
+		ls.dispose();
 		});
 
 		test('dependentSchemas should work in 2019-09', async function () {
@@ -3535,6 +3600,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "bar": 1 }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'dependentSchemas should work in 2019-09');
+		ls.dispose();
 		});
 
 		test('dependencies should work in draft-07', async function () {
@@ -3551,6 +3617,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "bar": 1 }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'dependencies should work in draft-07');
+		ls.dispose();
 		});
 
 		test('dependencies should not work in 2019-09', async function () {
@@ -3567,6 +3634,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "bar": 1 }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'dependencies should be ignored in 2019-09');
+		ls.dispose();
 		});
 	});
 
@@ -3594,6 +3662,7 @@ suite('JSON Schema', () => {
 
 			assert.strictEqual(validation.length, 1);
 			assertInMessage(validation[0].message, 'Property foo is not allowed.');
+		ls.dispose();
 		});
 
 		test('referenced additionalItems should not pair with sibling tuple items', async function () {
@@ -3618,6 +3687,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 
 			assert.strictEqual(validation.length, 0);
+		ls.dispose();
 		});
 
 		test('referenced unevaluatedItems should not see sibling tuple items', async function () {
@@ -3643,6 +3713,7 @@ suite('JSON Schema', () => {
 
 			assert.strictEqual(validation.length, 1);
 			assertInMessage(validation[0].message, 'Item does not match any validation rule from the array.');
+		ls.dispose();
 		});
 
 		test('$ref siblings should be ignored in draft-07', async function () {
@@ -3667,6 +3738,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "subject": 42 }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, '$ref siblings should be ignored in draft-07');
+		ls.dispose();
 		});
 	});
 
@@ -3689,6 +3761,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('42');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, '$id fragment should work as anchor in draft-07');
+		ls.dispose();
 		});
 
 		test('$id fragment should not be an anchor in 2019-09', async function () {
@@ -3713,6 +3786,7 @@ suite('JSON Schema', () => {
 			assert.strictEqual(validation.length, 1, 'Should get a resolve error for unresolved $ref');
 			assert.strictEqual(validation[0].code, ErrorCode.SchemaResolveError,
 				'Error should be a schema resolve error, not a type error');
+		ls.dispose();
 		});
 	});
 
@@ -3740,6 +3814,7 @@ suite('JSON Schema', () => {
 			// The embedded schema requires type: string, so 42 should fail
 			assert.strictEqual(validation.length, 1, '$ref should resolve relative $id');
 			assertInMessage(validation[0].message, 'string', 'Error should be a type mismatch for string');
+		ls.dispose();
 		});
 
 		test('$ref resolves relative to the nearest $id base', async function () {
@@ -3776,6 +3851,7 @@ suite('JSON Schema', () => {
 			// bar.json requires number, "hello" is a string, should produce a type error
 			assert.strictEqual(validation.length, 1, '$ref should resolve relative to nearest $id base');
 			assertInMessage(validation[0].message, 'number', 'Error should be a type mismatch for number');
+		ls.dispose();
 		});
 
 		test('$ref to a relative $id with a different path', async function () {
@@ -3806,6 +3882,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, '$ref to relative $id should resolve');
 			assertInMessage(validation[0].message, 'street', 'Error should mention missing "street" property');
+		ls.dispose();
 		});
 
 		test('$ref to a relative $id in draft-07 with definitions', async function () {
@@ -3829,6 +3906,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'draft-07: $ref should resolve relative $id');
 			assertInMessage(validation[0].message, 'string', 'Error should be a type mismatch for string');
+		ls.dispose();
 		});
 
 		test('$ref to a relative id in draft-04', async function () {
@@ -3852,6 +3930,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'draft-04: $ref should resolve relative id');
 			assertInMessage(validation[0].message, 'string', 'Error should be a type mismatch for string');
+		ls.dispose();
 		});
 
 		test('multiple levels of nested $id', async function () {
@@ -3891,6 +3970,7 @@ suite('JSON Schema', () => {
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 1, 'Nested $id levels should chain correctly');
 			assertInMessage(validation[0].message, 'boolean', 'Error should be a type mismatch for boolean');
+		ls.dispose();
 		});
 	});
 
@@ -3914,6 +3994,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('{ "a": 42, "unknown": true }');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'unevaluatedProperties should be ignored in draft-07');
+		ls.dispose();
 		});
 
 		test('unevaluatedItems should be ignored in draft-07', async function () {
@@ -3933,6 +4014,7 @@ suite('JSON Schema', () => {
 			const { textDoc, jsonDoc } = toDocument('["a", "b"]');
 			const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 			assert.strictEqual(validation.length, 0, 'unevaluatedItems should be ignored in draft-07');
+		ls.dispose();
 		});
 
 		test('$dynamicRef should not be prefetched in draft-07', async function () {
@@ -3951,6 +4033,7 @@ suite('JSON Schema', () => {
 			await ls.doValidation(textDoc, jsonDoc, {}, schema);
 
 			assert.ok(!accesses.includes('https://example.com/ignored.json'), '$dynamicRef should be ignored before draft 2020-12');
+		ls.dispose();
 		});
 
 		test('$ref siblings should not be prefetched in draft-07', async function () {
@@ -3971,6 +4054,7 @@ suite('JSON Schema', () => {
 
 			assert.ok(accesses.includes('https://example.com/referenced.json'), 'Expected the referenced schema to be requested');
 			assert.ok(!accesses.includes('https://example.com/ignored.json'), '$ref siblings should be ignored before draft 2019-09');
+		ls.dispose();
 		});
 
 		test('internal $ref siblings should not be prefetched in draft-07', async function () {
@@ -3993,6 +4077,7 @@ suite('JSON Schema', () => {
 			await ls.doValidation(textDoc, jsonDoc, {}, schema);
 
 			assert.ok(!accesses.includes('https://example.com/ignored.json'), '$ref siblings should be ignored before draft 2019-09');
+		ls.dispose();
 		});
 	});
 
@@ -4031,6 +4116,7 @@ suite('JSON Schema', () => {
 			assert.ok(accesses.includes('https://example.com/external.json'), 'Expected the external schema to be requested');
 			assert.ok(!validation.some(v => messageContains(v.message, 'Unable to load schema')), 'Expected the prefetched embedded schema handle to be replaced before use');
 			assert.ok(validation.some(v => messageContains(v.message, 'string')), 'Expected type mismatch from the embedded schema');
+		ls.dispose();
 		});
 
 		test('nested embedded schema with $ref between embedded schemas', async function () {
@@ -4076,6 +4162,7 @@ suite('JSON Schema', () => {
 				const validation = await ls.doValidation(textDoc, jsonDoc, {}, schema);
 						assert.ok(validation.some(v => messageContains(v.message, 'string')), 'Expected type mismatch error for non-string value');
 			}
+		ls.dispose();
 		});
 
 		test('$ref to absolute $id in $defs resolves locally without external fetch', async function () {
@@ -4105,6 +4192,7 @@ suite('JSON Schema', () => {
 
 			assert.ok(!accesses.some(u => u.includes('example.com/embedded')), 'Embedded schema should not be fetched externally');
 			assert.strictEqual(validation.length, 0, '"foo" is a valid string, no errors expected');
+		ls.dispose();
 		});
 
 		test('$ref to absolute $id in $defs loaded via $schema reference resolves locally', async function () {
@@ -4143,6 +4231,7 @@ suite('JSON Schema', () => {
 			assert.ok(!allFetches.some(u => u.includes('example.com/embedded')), 'Embedded schema should not be fetched externally');
 			const embeddedErrors = validation.filter(v => messageContains(v.message, 'example.com/embedded'));
 			assert.strictEqual(embeddedErrors.length, 0, 'Should have no errors related to the embedded schema');
+		ls.dispose();
 		});
 
 		test('$ref to absolute $id in $defs reports type mismatch for invalid value', async function () {
@@ -4179,6 +4268,7 @@ suite('JSON Schema', () => {
 
 			assert.ok(!allFetches.some(u => u.includes('example.com/embedded')), 'Embedded schema should not be fetched externally');
 			assert.ok(validation.some(v => messageContains(v.message, 'string')), 'Expected type mismatch error for non-string value');
+		ls.dispose();
 		});
 
 		test('$ref to absolute $id in $defs with relative $schema from file URI resolves locally', async function () {
@@ -4218,6 +4308,7 @@ suite('JSON Schema', () => {
 
 			const embeddedErrors = validation.filter(v => messageContains(v.message, 'example.com/embedded'));
 			assert.strictEqual(embeddedErrors.length, 0, `Should have no errors for embedded schema, but got: ${embeddedErrors.map(v => v.message).join('; ')}`);
+		ls.dispose();
 		});
 
 		test('$ref to absolute $id in $defs via $schema does not attempt external fetch', async function () {
@@ -4260,6 +4351,7 @@ suite('JSON Schema', () => {
 			assert.strictEqual(embeddedErrors.length, 0, `Should have no errors for embedded schema, but got: ${embeddedErrors.map(v => v.message).join('; ')}`);
 
 			assert.strictEqual(validation.filter(v => messageContains(v.message, 'Incorrect type')).length, 0, '"foo" is a valid string');
+		ls.dispose();
 		});
 
 		test('$ref to absolute $id in $defs resolves locally after configure() call', async function () {
@@ -4302,6 +4394,7 @@ suite('JSON Schema', () => {
 
 			const embeddedErrors = validation.filter(v => messageContains(v.message, 'example.com/embedded'));
 			assert.strictEqual(embeddedErrors.length, 0, `Should have no errors for embedded schema, but got: ${embeddedErrors.map(v => v.message).join('; ')}`);
+		ls.dispose();
 		});
 
 		test('$ref to absolute $id in $defs resolves correctly across multiple validations', async function () {
@@ -4355,6 +4448,7 @@ suite('JSON Schema', () => {
 
 			const embeddedErrors = validation.filter(v => messageContains(v.message, 'example.com/embedded'));
 			assert.strictEqual(embeddedErrors.length, 0, `Should have no errors for embedded schema after reconfigure, but got: ${embeddedErrors.map(v => v.message).join('; ')}`);
+		ls.dispose();
 		});
 	});
 });

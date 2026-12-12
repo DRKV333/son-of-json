@@ -192,6 +192,7 @@ function initializeTests() {
 				if (collectFailedTests) {
 					fs.writeFileSync('failedTests.txt', failedTests.map(t => JSON.stringify(t)).join(',\n'));
 				}
+				ls.dispose();
 			});
 		}
 

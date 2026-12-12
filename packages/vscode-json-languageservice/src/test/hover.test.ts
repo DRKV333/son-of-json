@@ -25,6 +25,7 @@ suite('JSON Hover', () => {
 		const jsonDoc = service.parseJSONDocument(document);
 		const hover = await service.doHover(document, position, jsonDoc);
 		assert.ok(hover, 'expected hover to be returned');
+		service.dispose();
 		return hover;
 	}
 

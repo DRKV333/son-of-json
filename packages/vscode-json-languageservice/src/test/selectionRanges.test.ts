@@ -29,6 +29,7 @@ function assertRanges(content: string, expected: (number | string)[][]): void {
 
 	message += `\n${JSON.stringify(offsetPairs)} should equal to ${JSON.stringify(expected)}`;
 	assert.deepEqual(offsetPairs, expected, message);
+	ls.dispose();
 }
 
 suite('JSON SelectionRange', () => {

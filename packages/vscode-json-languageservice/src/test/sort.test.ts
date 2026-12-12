@@ -1,7 +1,7 @@
 
 import { getLanguageService, ClientCapabilities, TextDocument, SortOptions } from '../jsonLanguageService.js';
 import * as assert from 'assert';
-import { suite, test } from 'node:test';
+import { suite, test, after } from 'node:test';
 
 suite('Sort JSON', () => {
 
@@ -1503,5 +1503,9 @@ suite('Sort JSON', () => {
         ].join('\n');
 
         testSort(content, expected, formattingOptions);
+    });
+
+    after(() => {
+        ls.dispose();
     });
 });

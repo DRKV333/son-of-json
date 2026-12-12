@@ -24,6 +24,7 @@ suite('JSON Find Links', () => {
 			} else {
 				assert.deepEqual(list, []);
 			}
+			ls.dispose();
 		});
 	};
 

@@ -3,6 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+export interface CacheParameters {
+    maxEntries: number;
+    cleanupIntervalTimeInSec?: number
+}
+
 /**
  * A cache that bounds its size using an LRU eviction strategy and optionally
  * expires entries that have not been accessed for a configurable amount of time.
@@ -21,10 +26,9 @@ export class LruTtlCache<K, V> {
      * @param cleanupIntervalTimeInSec Interval, in seconds, at which entries that were not touched for that long are dropped. Use `0` to disable TTL based cleanup.
      */
     constructor(
-        private readonly maxEntries: number,
-        cleanupIntervalTimeInSec?: number
+        private readonly parameters: CacheParameters
     ) {
-        cleanupIntervalTimeInSec ??= 0;
+        const cleanupIntervalTimeInSec = parameters.cleanupIntervalTimeInSec ?? 0;
         if (cleanupIntervalTimeInSec > 0) {
             const intervalInMs = cleanupIntervalTimeInSec * 1000;
             this.cleanupInterval = setInterval(() => this.cleanup(intervalInMs), intervalInMs);
@@ -83,7 +87,7 @@ export class LruTtlCache<K, V> {
     }
 
     private evictIfNeeded(): void {
-        if (this.items.size <= this.maxEntries) {
+        if (this.items.size <= this.parameters.maxEntries) {
             return;
         }
         let oldestKey: K | undefined = undefined;

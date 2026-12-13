@@ -72,7 +72,7 @@ export function getLanguageService(params: LanguageServiceParams): LanguageServi
 	const jsonHover = new JSONHover(jsonSchemaService, params.contributions, promise);
 	const jsonDocumentSymbols = new JSONDocumentSymbols(jsonSchemaService);
 	const jsonValidation = new JSONValidation(jsonSchemaService, promise);
-	const languageModelCache = new LanguageModelCache(10, 60);
+	const languageModelCache = new LanguageModelCache();
 
 	return {
 		configure: (settings: LanguageSettings) => {

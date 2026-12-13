@@ -5,6 +5,7 @@
 
 import { TextDocument } from './jsonLanguageTypes.js';
 import { JSONDocument, parse } from './parser/jsonParser.js';
+import { CacheConfiguration } from './utils/cacheConfiguration.js';
 import { LruTtlCache } from './utils/lruTtlCache.js';
 
 interface CacheEntry {
@@ -20,17 +21,7 @@ interface CacheEntry {
  */
 export class LanguageModelCache {
 
-	private readonly cache: LruTtlCache<string, CacheEntry>;
-
-	constructor(
-		maxEntries: number,
-		cleanupIntervalTimeInSec: number
-	) {
-		this.cache = new LruTtlCache<string, CacheEntry>(
-			maxEntries,
-			cleanupIntervalTimeInSec
-		);
-	}
+	private readonly cache = new LruTtlCache<string, CacheEntry>(CacheConfiguration.LanguageModel);
 
 	get(document: TextDocument): JSONDocument {
 		const version = document.version;

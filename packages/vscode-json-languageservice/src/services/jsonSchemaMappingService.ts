@@ -12,6 +12,7 @@ import * as Json from 'jsonc-parser';
 
 export class JsonSchemaMappingService {
     private schemaConfiguration: Record<string, SchemaConfiguration[]> = {}
+    private availableSchemas: string[] = [];
 
     constructor(
         private readonly promise: PromiseConstructor,
@@ -20,6 +21,7 @@ export class JsonSchemaMappingService {
 
     public setSchemaConfiguration(schemas: SchemaConfiguration[]) {
         this.schemaConfiguration = {};
+        this.availableSchemas = [];
 
         for (const schema of schemas) {
             const id = normalizeId(schema.uri);
@@ -28,6 +30,7 @@ export class JsonSchemaMappingService {
                 existing.push(schema);
             } else {
                 this.schemaConfiguration[id] = [schema];
+                this.availableSchemas.push(id);
             }
         }
     }
@@ -59,7 +62,7 @@ export class JsonSchemaMappingService {
     }
 
     public getAvailableSchemas(): string[] {
-        return [];
+        return this.availableSchemas;
     }
 
     private loadSchema(url: string): PromiseLike<UnresolvedSchema> {

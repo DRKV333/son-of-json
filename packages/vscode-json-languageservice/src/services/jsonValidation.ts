@@ -3,28 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { JSONSchemaService, ResolvedSchema } from './jsonSchemaService.js';
+import { IJSONSchemaService, JSONSchemaService, ResolvedSchema } from './jsonSchemaService.js';
 import { JSONDocument } from '../parser/jsonParser.js';
 
-import { TextDocument, ErrorCode, PromiseConstructor, LanguageSettings, DocumentLanguageSettings, SeverityLevel, Diagnostic, DiagnosticSeverity, Range, JSONLanguageStatus } from '../jsonLanguageTypes.js';
+import { TextDocument, ErrorCode, PromiseConstructor, LanguageSettings, DocumentLanguageSettings, SeverityLevel, Diagnostic, DiagnosticSeverity, Range, JSONLanguageStatus, WorkspaceContextService } from '../jsonLanguageTypes.js';
 import * as l10n from '@vscode/l10n';
 import { JSONSchemaRef, JSONSchema } from '../jsonSchema.js';
 import { isBoolean } from '../utils/objects.js';
 import { DiagnosticRelatedInformation } from 'vscode-languageserver-types';
+import { JsonSchemaMappingService } from './jsonSchemaMappingService.js';
 
 export class JSONValidation {
 
-	private jsonSchemaService: JSONSchemaService;
-	private promise: PromiseConstructor;
-
-	private validationEnabled: boolean | undefined;
+	private validationEnabled: boolean | undefined = true;
 	private commentSeverity: DiagnosticSeverity | undefined;
 
-	public constructor(jsonSchemaService: JSONSchemaService, promiseConstructor: PromiseConstructor) {
-		this.jsonSchemaService = jsonSchemaService;
-		this.promise = promiseConstructor;
-		this.validationEnabled = true;
-	}
+	public constructor(
+		private readonly jsonSchemaService: IJSONSchemaService,
+		private readonly promise: PromiseConstructor,
+		private readonly schemaMapping: JsonSchemaMappingService,
+		private readonly contextService?: WorkspaceContextService
+	) { }
 
 	public configure(raw: LanguageSettings | undefined): void {
 		if (raw) {
@@ -110,7 +109,8 @@ export class JSONValidation {
 
 		if (schema) {
 			const uri = schema.$id || schema.id || ('schemaservice://untitled/' + idCounter++);
-			const handle = this.jsonSchemaService.registerExternalSchema({ uri, schema });
+			const tempSchemaService = new JSONSchemaService(this.schemaMapping, this.contextService, this.promise);
+			const handle = tempSchemaService.registerExternalSchema({ uri, schema });
 			return handle.getResolvedSchema().then(resolvedSchema => {
 				return getDiagnostics(resolvedSchema);
 			});
@@ -121,7 +121,7 @@ export class JSONValidation {
 	}
 
 	public getLanguageStatus(textDocument: TextDocument, jsonDocument: JSONDocument): JSONLanguageStatus {
-		return { schemas: this.jsonSchemaService.getSchemaURIsForResource(textDocument.uri, jsonDocument) };
+		return { schemas: [] }; // TODO
 	}
 }
 

@@ -21,7 +21,7 @@ export class JsonSchemaMappingService {
 
     public setSchemaConfiguration(schemas: SchemaConfiguration[]) {
         this.schemaConfiguration = {};
-        this.availableSchemas = [];
+        this.availableSchemas = [...Object.keys(schemaContributions.schemas!)];
 
         for (const schema of schemas) {
             const id = normalizeId(schema.uri);
@@ -45,7 +45,7 @@ export class JsonSchemaMappingService {
 
         const configured = this.schemaConfiguration[normalizedUri];
         if (configured) {
-            if (configured.length > 0) {
+            if (configured.length > 1) {
                 throw new Error(l10n.t('Multiple sources configured for schema \'{0}\', assignment is ambiguous.', uri));
             }
 

@@ -13,6 +13,7 @@ import * as path from 'path';
 import { getLanguageService, JSONSchema, SchemaRequestService, TextDocument, MatchingSchema, LanguageService } from '../jsonLanguageService.js';
 import { DiagnosticSeverity, ErrorCode, Range, SchemaConfiguration } from '../jsonLanguageTypes.js';
 import { JsonSchemaMappingService } from '../services/jsonSchemaMappingService.js';
+import { JsonSchemaAssociationService } from '../services/jsonSchemaAssociationService.js';
 
 const __dirname = path.dirname(url.fileURLToPath(import.meta.url));
 
@@ -1436,151 +1437,149 @@ suite('JSON Schema', () => {
 		}
 	});
 
-	async function assertMatchingSchemas(ls: LanguageService, positives: string[], negatives: string[]) {
+	async function assertMatchingSchemas(ls: JsonSchemaAssociationService, positives: string[], negatives: string[]) {
 		for (const positive of positives) {
-			const doc = toDocument("{}", undefined, positive);
-			const ms = await ls.getMatchingSchemas(doc.textDoc, doc.jsonDoc);
+			const ms = ls.getAssociatedSchemas(positive);
 			assert.ok(ms.length > 0, positive);
 		}
 
 		for (const negative of negatives) {
-			const doc = toDocument("{}", undefined, negative);
-			const ms = await ls.getMatchingSchemas(doc.textDoc, doc.jsonDoc);
+			const ms = ls.getAssociatedSchemas(negative);
 			assert.ok(ms.length === 0, negative);
 		}
 	}
 
 	test('Schema matching, where fileMatch is a literal pattern, and denotes filename only', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['part.json'], schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['part.json'], schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///folder/part.json', 'file:///folder/part.json?f=true', 'file:///folder/part.json#f=true'];
 		const negatives = ['file:///folder/rampart.json', 'file:///folder/part.json/no.part.json', 'file:///folder/foo?part.json', 'file:///folder/foo#part.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching, match files starting with dots', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['/User/settings.json'], schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['/User/settings.json'], schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['vscode-userdata:/home/martin/.config/Code%20-%20Insiders/User/settings.json'];
 
 		assertMatchingSchemas(ls, positives, []);
-	ls.dispose();
+		ls.dispose();
 	});
 
 
 
 	test('Schema matching, where fileMatch is a literal pattern, and denotes a path with a leading slash', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['/folder/part.json'], schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['/folder/part.json'], schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///folder/part.json', 'file:///folder/part.json?f=true', 'file:///folder/part.json#f=true'];
 		const negatives = ['file:///folder/rampart.json', 'file:///folder/part.json/no.part.json', 'file:///folder/foo?part.json', 'file:///folder/foo#part.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a literal pattern, and denotes a path', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['take/part.json'], schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['take/part.json'], schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///folder/take/part.json', 'file:///folder/take/part.json?f=true', 'file:///folder/take/part.json#f=true'];
 		const negatives = ['file:///folder/part.json', 'file:///folder/.take/part.json', 'file:///folder/take.part.json', 'file:///folder/take/part.json/no.part.json', 'file:///folder/take?part.json', 'file:///folder/foo?take/part.json', 'file:///folder/take#part.json', 'file:///folder/foo#take/part.json', 'file:///folder/take/no/part.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a wildcard pattern, contains no double-star, and denotes filename only', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['*.foo.json'], schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['*.foo.json'], schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///folder/a.foo.json', 'file:///folder/a.foo.json?f=true', 'file:///folder/a.foo.json#f=true'];
 		const negatives = ['file:///folder/a.bar.json', 'file:///folder/foo?a.foo.json', 'file:///folder/foo#a.foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a wildcard pattern, contains no double-star, and denotes a path', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo/*/bar.json'], schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo/*/bar.json'], schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///folder/foo/bat/bar.json', 'file:///folder/foo/bat/bar.json?f=true', 'file:///folder/foo/bat/bar.json#f=true'];
 		const negatives = ['file:///folder/a.bar.json', 'file:///folder/foo/bar.json', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json', 'file:///folder/foo/bar.json?f=true', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json?f=true', 'file:///folder/foo/bar.json#f=true', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json#f=true', 'file:///folder/foo/bar.json/bat/bar.json', 'file:///folder/foo.bar.json', 'file:///folder/foo.bat/bar.json', 'file:///folder/foo/bar.json/bat.json', 'file:///folder/.foo/bar.json', 'file:///folder/.foo/bat/bar.json', 'file:///folder/.foo/bat/man/bar.json', 'file:///folder/foo?foo/bar.json', 'file:///folder/foo?foo/bat/bar.json', 'file:///folder/foo?foo/bat/man/bar.json', 'file:///folder/foo#foo/bar.json', 'file:///folder/foo#foo/bat/bar.json', 'file:///folder/foo#foo/bat/man/bar.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching, where fileMatch is a wildcard pattern, contains double-star, and denotes a path', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo/**/bar.json'], schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo/**/bar.json'], schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///folder/foo/bar.json', 'file:///folder/foo/bat/bar.json', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json', 'file:///folder/foo/bar.json?f=true', 'file:///folder/foo/bat/bar.json?f=true', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json?f=true', 'file:///folder/foo/bar.json#f=true', 'file:///folder/foo/bat/bar.json#f=true', 'file:///folder/foo/can/be/as/deep/as/the/ocean/floor/bar.json#f=true', 'file:///folder/foo/bar.json/bat/bar.json'];
 		const negatives = ['file:///folder/a.bar.json', 'file:///folder/foo.bar.json', 'file:///folder/foo.bat/bar.json', 'file:///folder/foo/bar.json/bat.json', 'file:///folder/.foo/bar.json', 'file:///folder/.foo/bat/bar.json', 'file:///folder/.foo/bat/man/bar.json', 'file:///folder/foo?foo/bar.json', 'file:///folder/foo?foo/bat/bar.json', 'file:///folder/foo?foo/bat/man/bar.json', 'file:///folder/foo#foo/bar.json', 'file:///folder/foo#foo/bat/bar.json', 'file:///folder/foo#foo/bat/man/bar.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching with folder URI ', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///folder1', schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///folder1', schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///folder1/foo.json', 'file:///folder1/foo/foo.json', 'file:///folder1/foo/can/be/as/deep/as/the/ocean/floor/foo.json', 'file:///folder1/foo/foo.json?f=true', 'file:///folder1/foo/bat/foo.json?f=true', 'file:///folder1/foo/foo.json/bat/foo.json'];
 		const negatives = ['file:///folder/foo.json', 'file:///folder11/foo.json', 'file:///folder2/foo/foo.json', 'file:///folder2/foo/can/be/as/deep/as/the/ocean/floor/foo.json', 'file:///folder2/foo/foo.json?f=true'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching with folder URI ending with slash', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///parent/folder1/', schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///parent/folder1/', schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///parent/folder1/foo.json', 'file:///parent/folder1/foo/foo.json',];
 		const negatives = ['file:///folder1/foo.json', 'file:///folder1/parent/folder1/foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching with encoding in folder URI', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///C%3A/parent/folder1/', schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///C%3A/parent/folder1/', schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///C%3A/parent/folder1/foo.json', 'file:///C:/parent/folder1/foo.json', 'file:///c:/parent/folder1/foo.json'];
 		const negatives = ['file:///d:/parent/folder1/foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('Schema matching with encoding in folder URI 2', async function () {
 
-		const ls = getLanguageService({ workspaceContext });
-		ls.configure({ schemas: [{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///C:/parent/folder1/', schema: { type: 'object', required: ['foo'] } }] });
+		const ls = new JsonSchemaAssociationService();
+		ls.setFilePatternAssociations([{ uri: 'http://myschemastore/myschemabar', fileMatch: ['foo.json'], folderUri: 'file:///C:/parent/folder1/', schema: { type: 'object', required: ['foo'] } }]);
 
 		const positives = ['file:///C%3A/parent/folder1/foo.json', 'file:///C:/parent/folder1/foo.json', 'file:///c:/parent/folder1/foo.json'];
 		const negatives = ['file:///d:/parent/folder1/foo.json'];
 
 		assertMatchingSchemas(ls, positives, negatives);
-	ls.dispose();
+		ls.dispose();
 	});
 
 
@@ -2184,10 +2183,12 @@ suite('JSON Schema', () => {
 			}
 		};
 
-		const ls = getLanguageService({ workspaceContext });
+		const mapperService = new JsonSchemaMappingService(Promise, undefined);
+		const schemaService = new SchemaService.JSONSchemaService(mapperService, undefined, Promise);
+		const handle = schemaService.registerExternalSchema({ uri: "test://test", schema: schema });
 
 		const testDoc = toDocument(JSON.stringify({ foo: { bar: 1, baz: true } }));
-		const ms = await ls.getMatchingSchemas(testDoc.textDoc, testDoc.jsonDoc, schema);
+		const ms = testDoc.jsonDoc.getMatchingSchemas((await handle.getResolvedSchema()).schema);
 
 		function assertMatchingSchema(ms: MatchingSchema[], nodeOffset: number, comment: string) {
 			for (const m of ms) {
@@ -2203,7 +2204,6 @@ suite('JSON Schema', () => {
 		assertMatchingSchema(ms, 7, 'foo');
 		assertMatchingSchema(ms, 14, 'bar');
 		assertMatchingSchema(ms, 22, 'baz');
-	ls.dispose();
 	});
 
 	test('schema resolving severity', async function () {
@@ -2353,7 +2353,7 @@ suite('JSON Schema', () => {
 			assert.deepStrictEqual(info.schemas, ['foo://bar/folder/schema3.json']);
 		}
 
-	ls.dispose();
+		ls.dispose();
 	});
 
 	test('access json-schema.org with https', async function () {

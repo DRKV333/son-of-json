@@ -5,4 +5,14 @@ export namespace CacheConfiguration {
         maxEntries: 10,
         cleanupIntervalTimeInSec: 60
     }
+
+    export const SchemaAssociations: CacheParameters = {
+        maxEntries: 30,
+        cleanupIntervalTimeInSec: 5 * 60
+    }
+
+    export const SchemaDirectory: CacheParameters = {
+        maxEntries: 10,
+        cleanupIntervalTimeInSec: 5 * 60
+    }
 }

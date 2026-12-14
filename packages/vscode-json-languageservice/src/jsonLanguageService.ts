@@ -8,9 +8,7 @@ import { JSONHover } from './services/jsonHover.js';
 import { JSONValidation } from './services/jsonValidation.js';
 
 import { JSONDocumentSymbols } from './services/jsonDocumentSymbols.js';
-import { parse as parseJSON, newJSONDocument } from './parser/jsonParser.js';
-import { schemaContributions } from './services/configuration.js';
-import { JSONSchemaService } from './services/jsonSchemaService.js';
+import { newJSONDocument } from './parser/jsonParser.js';
 import { getFoldingRanges } from './services/jsonFolding.js';
 import { getSelectionRanges } from './services/jsonSelectionRanges.js';
 import { sort } from './utils/sort.js';
@@ -29,6 +27,9 @@ import { findLinks } from './services/jsonLinks.js';
 import { DocumentLink } from 'vscode-languageserver-types';
 import { JsonSchemaMappingService } from './services/jsonSchemaMappingService.js';
 import { LanguageModelCache } from './languageModelCache.js';
+import { LegacySchemaServiceFacade } from './services/legacySchemaServiceFacade.js';
+import { JsonSchemaDirectoryService } from './services/jsonSchemaDirectoryService.js';
+import { JsonSchemaAssociationService } from './services/jsonSchemaAssociationService.js';
 
 export type JSONDocument = {
 	root: ASTNode | undefined;
@@ -43,7 +44,6 @@ export interface LanguageService {
 	removeDocument(document: TextDocument): void;
 	newJSONDocument(rootNode: ASTNode | undefined, syntaxDiagnostics?: Diagnostic[], comments?: Range[]): JSONDocument;
 	resetSchema(uri: string): boolean;
-	getMatchingSchemas(document: TextDocument, jsonDocument: JSONDocument, schema?: JSONSchema): PromiseLike<MatchingSchema[]>;
 	getLanguageStatus(document: TextDocument, jsonDocument: JSONDocument): JSONLanguageStatus;
 	doResolve(item: CompletionItem): PromiseLike<CompletionItem>;
 	doComplete(document: TextDocument, position: Position, doc: JSONDocument): PromiseLike<CompletionList | null>;
@@ -65,28 +65,31 @@ export interface LanguageService {
 export function getLanguageService(params: LanguageServiceParams): LanguageService {
 	const promise = params.promiseConstructor || Promise;
 
-	const jsonSchemaService = new JSONSchemaService(new JsonSchemaMappingService(promise, params.schemaRequestService), params.workspaceContext, promise);
-	jsonSchemaService.setSchemaContributions(schemaContributions);
+	const mappingService = new JsonSchemaMappingService(promise, params.schemaRequestService);
+
+	const schemaDirectory = new JsonSchemaDirectoryService(mappingService, params.workspaceContext, promise);
+	const schemaAssociation = new JsonSchemaAssociationService();
+
+	const jsonSchemaService = new LegacySchemaServiceFacade(schemaDirectory, schemaAssociation, mappingService, promise, params.workspaceContext);
 
 	const jsonCompletion = new JSONCompletion(jsonSchemaService, params.contributions, promise, params.clientCapabilities);
 	const jsonHover = new JSONHover(jsonSchemaService, params.contributions, promise);
 	const jsonDocumentSymbols = new JSONDocumentSymbols(jsonSchemaService);
-	const jsonValidation = new JSONValidation(jsonSchemaService, promise);
+	const jsonValidation = new JSONValidation(jsonSchemaService, promise, mappingService, params.workspaceContext);
 	const languageModelCache = new LanguageModelCache();
 
 	return {
 		configure: (settings: LanguageSettings) => {
-			jsonSchemaService.clearExternalSchemas();
-			settings.schemas?.forEach(jsonSchemaService.registerExternalSchema.bind(jsonSchemaService));
+			mappingService.setSchemaConfiguration(settings.schemas ?? []);
+			schemaAssociation.setFilePatternAssociations(settings.schemas ?? []);
 			jsonValidation.configure(settings);
 		},
-		resetSchema: (uri: string) => jsonSchemaService.onResourceChange(uri),
+		resetSchema: schemaDirectory.notifySchemaChanged.bind(schemaDirectory),
 		doValidation: jsonValidation.doValidation.bind(jsonValidation),
 		getLanguageStatus: jsonValidation.getLanguageStatus.bind(jsonValidation),
 		parseJSONDocument: languageModelCache.get.bind(languageModelCache),
 		removeDocument: languageModelCache.onDocumentRemoved.bind(languageModelCache),
 		newJSONDocument: (root: ASTNode | undefined, diagnostics?: Diagnostic[], comments?: Range[]) => newJSONDocument(root, diagnostics, comments),
-		getMatchingSchemas: jsonSchemaService.getMatchingSchemas.bind(jsonSchemaService),
 		doResolve: jsonCompletion.doResolve.bind(jsonCompletion),
 		doComplete: jsonCompletion.doComplete.bind(jsonCompletion),
 		findDocumentSymbols: jsonDocumentSymbols.findDocumentSymbols.bind(jsonDocumentSymbols),
@@ -101,7 +104,8 @@ export function getLanguageService(params: LanguageServiceParams): LanguageServi
 		format: (document: TextDocument, range: Range | undefined, options: FormattingOptions) => format(document, options, range),
 		sort: (document: TextDocument, options: FormattingOptions) => sort(document, options),
 		dispose() {
-			jsonSchemaService.dispose();
+			schemaDirectory.dispose();
+			schemaAssociation.dispose();
 			languageModelCache.dispose();
 		}
 	};

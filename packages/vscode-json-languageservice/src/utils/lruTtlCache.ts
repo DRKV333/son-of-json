@@ -86,6 +86,13 @@ export class LruTtlCache<K, V> {
         this.items.clear();
     }
 
+    /**
+     * Executes a provided function once per each key/value pair in the cache.
+     */
+    foreach(action: (value: V, key: K) => void): void {
+        this.items.forEach((v, k) => action(v.value, k));
+    }
+
     private evictIfNeeded(): void {
         if (this.items.size <= this.parameters.maxEntries) {
             return;

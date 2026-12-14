@@ -19,22 +19,6 @@ const hasSchemePattern = /^[A-Za-z][A-Za-z0-9+\-.+]*:\/.*/.source;
 const hasSchemeRegex = new RegExp(hasSchemePattern);
 
 export interface IJSONSchemaService {
-
-	/**
-	 * Registers a schema file in the current workspace to be applicable to files that match the pattern
-	 */
-	registerExternalSchema(config: SchemaConfiguration): ISchemaHandle;
-
-	/**
-	 * Clears all cached schema files
-	 */
-	clearExternalSchemas(): void;
-
-	/**
-	 * Registers contributed schemas
-	 */
-	setSchemaContributions(schemaContributions: ISchemaContributions): void;
-
 	/**
 	 * Looks up the appropriate schema for the given URI
 	 */
